@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPS-A320PFD</string>
+    <string name="app_description">GPS-A320PFD 一个完全离线基于GPS的空客A320仿真仪表。By：DTKMmetro_</string>
+</resources>

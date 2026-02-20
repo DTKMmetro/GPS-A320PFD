@@ -1,0 +1,42 @@
+{
+  "name": "gps-a320pfd",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DTKMmetro/GPS-A320PFD.git"
+  },
+  "homepage": "https://github.com/DTKMmetro/GPS-A320PFD#readme",
+  "bugs": {
+    "url": "https://github.com/DTKMmetro/GPS-A320PFD/issues"
+  },
+  "type": "module",
+  "description": "Offline-first A320-style PFD for GPS and orientation sensors (non-certified).",
+  "author": "DTKMmetro",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "build:legacy": "vite build --outDir android/web-legacy --emptyOutDir --target chrome80",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm run test && npm run test:e2e",
+    "screenshots": "node scripts/capture-previews.mjs",
+    "geodata": "python scripts/build_geodata.py"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,126 @@
+﻿# Third-party data, fonts, libraries and audio
+
+GPS-A320PFD is a non-certified situational-awareness and demonstration project.
+The project's original source code and documentation are released under the MIT
+License. The third-party data, fonts, libraries and audio listed below are not
+relicensed under MIT and remain subject to their own terms. The notices below do
+not imply that any upstream provider endorses this project.
+
+## Terrain and elevation data
+
+Terrain data: **Mapzen / AWS Terrain Tiles (Terrarium)** — Mapzen, a Linux
+Foundation project.
+
+* ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and
+  funded under National Science Foundation awards 1043681, 1559691, and 1542736;
+* Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+* Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;
+* Canada terrain data contains information licensed under the Open Government Licence – Canada;
+* Europe terrain data produced using Copernicus data and information funded by the
+  European Union - EU-DEM layers;
+* Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration;
+* Mexico terrain data source: INEGI, Continental relief, 2016;
+* New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand
+  and the New Zealand Government (All rights reserved);
+* Norway terrain data © Kartverket;
+* United Kingdom terrain data © Environment Agency copyright and/or database right 2015.
+  All rights reserved;
+* United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data
+  courtesy of the U.S. Geological Survey.
+
+Upstream attribution and terms:
+
+- <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>
+- <https://github.com/tilezen/joerd/blob/master/docs/data-sources.md>
+- <https://registry.opendata.aws/terrain-tiles/>
+- NOAA ETOPO1 is not to be used for navigation.
+
+The bundled global DEM was created from Terrarium tiles at zoom 5, then
+resampled to a 5 arc-minute grid, quantized, clipped so negative values are
+zero, and gzip-compressed. The optional fine-terrain downloader fetches zoom 11
+Terrarium tiles on explicit user action and stores decoded tiles locally.
+Those are modified/derived datasets, not original project data. See
+`docs/geodata.md` and `public/data/geodata-manifest.json` for the processing
+record and checksums.
+
+## Geoid
+
+EGM96 geoid (WW15MGH.GRD), courtesy of NASA GSFC / NGA. The bundled 15 arc-minute
+grid is a derived, resampled 1 cm quantized gzip version.
+
+Reference: Lemoine, F.G. et al. (1998), *The Development of the Joint NASA GSFC
+and the National Imagery and Mapping Agency (NIMA) Geopotential Model EGM96*,
+NASA/TP-1998-206861.
+
+## Base map
+
+Natural Earth 1:50m Admin 0 – Countries (public domain) through `world-atlas`
+2.0.2 and `topojson-client` 3.1.0.
+
+Copyright 2013–2019 Michael Bostock (`world-atlas`) and Copyright 2012–2019
+Michael Bostock (`topojson-client`). Both are distributed under the ISC-style
+permission notice:
+
+> Permission to use, copy, modify, and/or distribute this software for any
+> purpose with or without fee is hereby granted, provided that the above
+> copyright notice and this permission notice appear in all copies.
+>
+> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+> REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+> AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+> INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+> LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+> OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+> PERFORMANCE OF THIS SOFTWARE.
+
+Natural Earth: <https://www.naturalearthdata.com/about/terms-of-use/>.
+
+## Airport point data
+
+Airport coordinates: **OurAirports** (<https://ourairports.com/data/>).
+OurAirports releases its data to the Public Domain, with no guarantee of
+accuracy or fitness for use.  The bundled `public/data/airports.json` is a
+filtered snapshot (2026-12-30) of airport reference points with a valid
+four-character ICAO code: all large, medium, small and seaplane airports in
+China/Hong Kong/Macau/Taiwan, and worldwide all large/medium airports plus
+airports carrying an IATA code; heliports, closed airports, balloonports and
+records without a valid four-character ICAO code are excluded (8,055 points).
+It is used only for the optional "nearest airport" distance and ICAO helper.  Distances are computed to
+airport reference points, not runway thresholds, DME, navaids or surveyed
+operational distances.
+
+## Fonts
+
+PFD Mono is a renamed, subset and modified derivative of **Noto Sans Mono**
+(weight instances 380–600, printable ASCII subset, slash contours removed from
+the `zero` glyph). Noto Sans Mono is licensed under the SIL Open Font License,
+Version 1.1. The full license text is in
+`public/licenses/OFL-NotoSansMono.txt` (and in `src/assets/fonts/`).
+
+## Software libraries
+
+The build uses Vite, TypeScript, Vitest, Playwright, vite-plugin-pwa, fflate,
+world-atlas and topojson-client. Their license texts are retained in their
+respective npm packages; `package-lock.json` records exact versions. They are
+not part of the project's own code license.
+
+## Audio
+
+The 25 MP3 files under `public/audio/gpws/` were supplied by the project owner
+in `安卓软件需求素材/gpws/` and copied byte-for-byte. The requirement inventory
+records that 11 files have an ID3 `Title` field of `101soundboards.com`.
+The project owner has confirmed to the maintainers (2026-12-30) that they hold
+the right to redistribute these recordings with this project, its public source
+repository, PWA and APK. These recordings are not licensed under the MIT License;
+their original rights remain with their respective owners. Anyone reusing a
+recording outside this project should verify its terms directly. The `cchord`
+and `100_kt` cues are synthesised locally by the application and are not
+recordings. See `docs/audio.md` for the file-by-file inventory.
+
+## No endorsement / safety
+
+Mapzen, the Linux Foundation, AWS, NASA, NGA, USGS, NOAA, Natural Earth,
+OpenStreetMap contributors and any other upstream data provider have not
+reviewed or endorsed this project. GPS-A320PFD is **not a certified flight
+instrument** and must not be used for aircraft control, navigation, approach
+or landing decisions.

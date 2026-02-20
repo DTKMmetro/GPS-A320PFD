@@ -1,0 +1,152 @@
+{
+  "schema": "gps-pfd-geodata/1",
+  "version": 1,
+  "generatedAt": "2026-12-29T06:53:47Z",
+  "units": "m",
+  "geoid": {
+    "id": "egm96-15",
+    "description": "EGM96 geoid undulation N on a 15 arc-minute global grid; N = geoid height above the WGS 84 ellipsoid (MSL = h_ellipsoid - N).",
+    "file": "egm96-15.bin.gz",
+    "encoding": "gzip of little-endian int16, row-major, row 0 = +90 deg latitude",
+    "dtype": "int16",
+    "endianness": "little",
+    "rows": 721,
+    "cols": 1441,
+    "scale": 0.01,
+    "units": "m",
+    "latRow0": 90.0,
+    "latStep": -0.25,
+    "lonCol0": 0.0,
+    "lonStep": 0.25,
+    "periodCols": 1440,
+    "rawBytes": 2077922,
+    "gzipBytes": 1704064,
+    "sha256": "7099eea8c80212597fdb9a406e4bbfd854de4cbc74eb5dff2f2987a7d82efb83",
+    "rawSha256": "15083637fa4f45905d20b3eaf442ab808a8549f6dd0f5c4c15d4456bd9cedfbc",
+    "valueRangeM": [
+      -106.99,
+      85.39
+    ],
+    "probeN": {
+      "London": 45.951,
+      "New York": -32.774,
+      "Sydney": 22.414,
+      "Guangzhou": -7.019,
+      "Everest": -28.867
+    },
+    "source": {
+      "name": "WW15MGH.GRD — EGM96 15-minute geoid height grid (ASCII)",
+      "provider": "NASA Goddard Space Flight Center / National Geospatial-Intelligence Agency (NGA)",
+      "url": "https://gpsmet.umd.edu/gps_pod/L1A_L1B_ExcessPhase_v1.3_20251216_addconfig2/TEC_EDP/geoids/WW15MGH.GRD",
+      "urlMirrorNotes": "WW15MGH.GRD mirrors exist in NGA/NASA EGM96 packages and GIS toolchains.",
+      "retrievedAt": "2026-12-29T06:46:26Z",
+      "sourceBytes": 9756647,
+      "sourceSha256": "4bcc2c8b2314528530de6d1dccbd0ff26cd15912c892d48a6ad38b3ed79bdbae",
+      "license": "U.S. Government work produced by NASA GSFC and NGA; not subject to U.S. copyright. Credit NASA GSFC / NGA and the EGM96 citation below.",
+      "citation": "Lemoine, F.G. et al. (1998), The Development of the Joint NASA GSFC and the National Imagery and Mapping Agency (NIMA) Geopotential Model EGM96, NASA/TP-1998-206861."
+    },
+    "notes": [
+      "N is interpolated bilinearly in latitude/longitude; longitude wraps every 360 deg.",
+      "The ASCII source stores rows north-to-south and columns 0..360 deg with the last column duplicating the first; the original float values were kept for interpolation, then quantised to 1 cm for storage.",
+      "Quantisation error <= 0.005 m; geoid model errors away from EGM96's supporting data are much larger and this file is not a survey-grade product."
+    ]
+  },
+  "dem": {
+    "id": "terrarium-z5-5min",
+    "description": "Global base DEM resampled from Mapzen / AWS Terrain Tiles (Terrarium) zoom 5 into a 5.0-arc-minute equirectangular grid. Samples are cell-centred (latRow0/lonCol0 point at the centre of the first cell). Negative elevations (ocean bathymetry and below-sea-level land) are clamped to 0 m.",
+    "file": "dem-5min.bin.gz",
+    "encoding": "gzip of little-endian int16, row-major, row 0 = northernmost row",
+    "dtype": "int16",
+    "endianness": "little",
+    "rows": 2160,
+    "cols": 4320,
+    "scale": 0.5,
+    "units": "m",
+    "latRow0": 89.95833333333333,
+    "latStep": -0.08333333333333333,
+    "lonCol0": -179.95833333333334,
+    "lonStep": 0.08333333333333333,
+    "periodCols": 4320,
+    "registration": "cell-center",
+    "rawBytes": 18662400,
+    "gzipBytes": 4311147,
+    "sha256": "31f5efb31b1ae3120881c914179e430280966ed70d9af7aa5804aa36606c91d0",
+    "rawSha256": "6110398e098f624b283eed6a049aaaa22ca3b15fa6d551768d0d351ee4d02b59",
+    "valueRangeM": [
+      0.0,
+      6457.5
+    ],
+    "negativeElevationsClampedToZero": true,
+    "probeElevationM": {
+      "Everest": 6255.9,
+      "Guangzhou": 21.9,
+      "PacificOcean": 0.0,
+      "London": 37.3,
+      "DeadSea": 0.0,
+      "AntarcticInterior": 0.0
+    },
+    "source": {
+      "name": "Mapzen / AWS Terrain Tiles — Terrarium PNG tiles",
+      "provider": "Mapzen (Linux Foundation project) via Registry of Open Data on AWS (elevation-tiles-prod, us-east-1)",
+      "urlTemplate": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+      "documentation": "https://github.com/tilezen/joerd/tree/master/docs",
+      "awsRegistry": "https://registry.opendata.aws/terrain-tiles/",
+      "zoom": 5,
+      "tileCount": 1024,
+      "tileSizePx": 256,
+      "terrariumFormula": "(R * 256 + G + B / 256) - 32768",
+      "nativeSourcesAtZoom": "GMTED2010 (land, 7.5 arc-seconds) and ETOPO1 (ocean, 1 arc-minute) per https://github.com/tilezen/joerd/blob/master/docs/data-sources.md",
+      "retrievedAt": "2026-12-29T06:52:06Z",
+      "tilesAggregateSha256": "f0e41192b7ac4ea8fc35fde848b455b744233ec3a67aecbca173c25637959dc9",
+      "license": "Upstream requires attribution; underlying datasets have individual public-domain / open licences (see attribution text and https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Retain the attribution below in any public distribution.",
+      "attribution": [
+        "Mapzen Terrain Tiles (Terrarium) — Mapzen, a Linux Foundation project, distributed via the Registry of Open Data on AWS (elevation-tiles-prod).",
+        "ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736;",
+        "Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;",
+        "Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;",
+        "Canada terrain data contains information licensed under the Open Government Licence – Canada;",
+        "Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;",
+        "Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration;",
+        "Mexico terrain data source: INEGI, Continental relief, 2016;",
+        "New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved);",
+        "Norway terrain data © Kartverket;",
+        "United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved;",
+        "United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey."
+      ]
+    },
+    "processing": [
+      "Downloaded all 1024 Terrarium PNG tiles at zoom 5 (cacheable; retried on failure).",
+      "Stitched tiles into a Web-Mercator mosaic and decoded (R*256 + G + B/256) - 32768.",
+      "Clamped negative source elevations to 0 m before resampling (ocean and below-sea-level land).",
+      "Bilinearly resampled to cell-centred 5.0' equirectangular grid (2160x4320); quantised to 0.5 m int16."
+    ],
+    "notes": [
+      "Base DEM is a coarse ~5 arc-minute (~9.3 km at the equator) overview, not a terrain-clearance dataset.",
+      "At zoom 5 the Terrarium land source is GMTED2010; its smoothing plus the 5' averaging means the grid maximum is only ~6.5 km and the Everest area reads ~6.3 km instead of 8.85 km. Peaks and ridges are systematically underestimated by the base DEM; AGL from the base DEM is therefore optimistic in mountainous terrain. Download the fine terrain pack (e.g. zoom 11) for a much closer local estimate.",
+      "Ocean and other water surfaces are 0 m, and land below sea level (e.g. Dead Sea, Death Valley) is also flattened to 0 m; AGL there is overestimated by the true depression depth.",
+      "Vertical resolution of the stored grid is 0.5 m, but real accuracy is limited by the source elevation model (hundreds of metres horizontally, tens of metres vertically or worse in mountains).",
+      "Runtime never fetches these tiles; only the optional fine terrain pack does, after explicit user action."
+    ]
+  },
+  "attributionSummary": "Geoid: EGM96 (NASA GSFC / NGA, U.S. Government work). Terrain: Mapzen / AWS Terrain Tiles (Terrarium) — Mapzen, a Linux Foundation project; underlying sources credited in dem.source.attribution. Retain this attribution in any public release.",
+  "files": [
+    {
+      "file": "egm96-15.bin.gz",
+      "gzipBytes": 1704064,
+      "sha256": "7099eea8c80212597fdb9a406e4bbfd854de4cbc74eb5dff2f2987a7d82efb83"
+    },
+    {
+      "file": "dem-5min.bin.gz",
+      "gzipBytes": 4311147,
+      "sha256": "31f5efb31b1ae3120881c914179e430280966ed70d9af7aa5804aa36606c91d0"
+    }
+  ],
+  "build": {
+    "script": "scripts/build_geodata.py",
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "pillow": "12.3.0",
+    "command": "scripts/build_geodata.py"
+  },
+  "disclaimer": "Not for navigation or flight. Offline GPS altimetry and AGL are estimates; AGL is only the terrain elevation directly below the reported position."
+}

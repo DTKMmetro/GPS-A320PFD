@@ -1,0 +1,65 @@
+EOxCloudless 2016 - offline satellite basemap tiles
+==================================================
+
+Product:   EOxCloudless 2016 (Sentinel-2 cloudless)
+Source:    https://cloudless.eox.at/
+Tiles:     https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg
+License:   Creative Commons Attribution 4.0 International (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+Required attribution (must be visible whenever the imagery is displayed):
+
+  EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH
+  (Contains modified Copernicus Sentinel data 2016)
+
+How this project uses the tiles
+-------------------------------
+The script `scripts/fetch_satellite_tiles.py` downloads a small regional subset of
+the EOxCloudless 2016 public tiles (global zoom 0-4, China zoom 5-8, Guangzhou /
+Pearl River Delta zoom 9-12; about 2980 tile files) into `public/map-tiles/eox2016/`
+on the local machine. Most files are JPEG imagery. EOX returns a small 116-byte,
+256x256 solid-white PNG placeholder (opaque) instead of a JPEG for tiles with no
+imagery (open ocean);
+the script stores those raw PNG bytes at their `.jpg` path and lists them under
+`placeholderTiles` / `placeholderCount` in the manifest. The map skips those
+placeholders and shows the vector fallback there. The tiles are used only as an
+embedded offline basemap inside this application and are displayed together with
+the attribution above. The tile files are not part of the Git repository:
+`public/map-tiles/` is listed in `.gitignore`. The download is serial and
+rate-limited; most users do not need to run it.
+
+Terms to respect (summary of EOX's published FAQ / license summary)
+-------------------------------------------------------------------
+* EOxCloudless 2016 is published under CC BY 4.0. Attribution is required for
+  commercial and non-commercial use alike; do not hide or remove it. Any screenshot,
+  video or export containing the imagery must carry the attribution too.
+* The free public tile endpoint has no uptime SLA and a Fair Use Policy applies.
+  EOX's servers may slow down or temporarily block sudden traffic spikes. Cache
+  tiles locally and spread out requests instead of sending large batches at once.
+* Do not resell or redistribute the raw source tiles as a standalone GIS dataset
+  or as a competing tile service. This project only caches tiles locally for
+  embedded offline display; it does not redistribute them with the repository.
+* Only the 2016 vintage is covered here. Mosaics from 2018 onward use
+  CC BY-NC-SA 4.0 or separate commercial terms and are not fetched by this project.
+* The data is provided "as is", without warranty. No endorsement by EOX IT
+  Services GmbH, ESA, the European Commission, Copernicus or the Sentinel data
+  providers is implied.
+* Underlying imagery: Contains modified Copernicus Sentinel data 2016.
+
+Attribution wording: the current EOX FAQ (retrieved 2026-12-29) requires the
+"EOxCloudless https://cloudless.eox.at ..." form above, with the data year filled
+in. EOX's 2025 release note for the 2016 vintage also gives a legacy wording:
+"Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains
+modified Copernicus Sentinel data 2016 & 2017)". This project displays the current
+FAQ wording and records the legacy form here for completeness.
+
+References (checked 2026-12-29)
+-------------------------------
+FAQ:             https://cloudless.eox.at/documentation/faq
+License summary: https://cloudless.eox.at/documentation/license
+Terms / legal:   https://cloudless.eox.at/license-legal/
+Product site:    https://cloudless.eox.at/
+CC BY 4.0 deed:  https://creativecommons.org/licenses/by/4.0/
+
+The tiles are not suitable for navigation or safety-critical use; this project is
+a non-certified situational-awareness display.

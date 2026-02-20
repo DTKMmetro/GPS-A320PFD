@@ -1,0 +1,21 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+artifacts/
+.vite/
+*.log
+__pycache__/
+*.pyc
+
+# Local offline satellite tiles (EOxCloudless 2016), generated on demand by
+# scripts/fetch_satellite_tiles.py. Downloaded to this machine only; NOT committed
+# or distributed with Git. Re-run the fetch script to rebuild the local cache.
+public/map-tiles/
+
+# Android local signing material and intermediate build output.
+# Keep the keystore private; it is required for future APK updates.
+android/keystore/
+android/build/
+android/web-legacy/
+release/

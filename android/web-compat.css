@@ -1,0 +1,12 @@
+/*
+ * Compatibility overrides for the legacy WebView bundle (APK only).
+ * WebView 83 does not support CSS flex "gap"; keep the supplied header icon
+ * separated from the title with a margin instead.
+ */
+.app-brand {
+  gap: 0;
+}
+
+.app-icon {
+  margin-right: 9px;
+}

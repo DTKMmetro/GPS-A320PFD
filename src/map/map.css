@@ -1,0 +1,540 @@
+/*
+ * 离线矢量地图组件样式（由 src/map/OfflineMap.ts import）。
+ * 全部选择器限定在 .gps-map 内，不触碰主界面的全局样式，也不引用任何外部字体/图标。
+ * 配色对齐黑色 A320 PFD 风格：深海军蓝底、青色自机、琥珀色航迹。
+ */
+
+.gps-map {
+  --gps-map-ocean: #04111d;
+  --gps-map-land-a: #0d2637;
+  --gps-map-land-b: #0f2b3d;
+  --gps-map-line: #2b5a72;
+  --gps-map-grid: rgba(108, 190, 224, 0.14);
+  --gps-map-accent: #52dcff;
+  --gps-map-accent-strong: #aef3ff;
+  --gps-map-ownship: #f2fdff;
+  --gps-map-track: #ffc857;
+  --gps-map-heading: #6fe6ff;
+  --gps-map-text: #d8eef8;
+  --gps-map-muted: #8fb6c9;
+  --gps-map-panel: rgba(3, 14, 24, 0.86);
+  --gps-map-border: rgba(86, 184, 224, 0.34);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--gps-map-border);
+  border-radius: 10px;
+  background: #030b13;
+  color: var(--gps-map-text);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gps-map *,
+.gps-map *::before,
+.gps-map *::after {
+  box-sizing: border-box;
+}
+
+.gps-map [hidden] {
+  display: none !important;
+}
+
+.gps-map__sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------ 画布与 SVG */
+
+.gps-map__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--gps-map-ocean);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  /* 供占位提示做容器查询（矮/窄地图里让提示避开右上角按钮和底部读数）。 */
+  container-type: size;
+  container-name: gps-map-stage;
+}
+
+.gps-map__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.gps-map__stage:focus-visible {
+  outline: 2px solid var(--gps-map-accent-strong);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.gps-map__svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 最底层：海洋渐变 + 陆地填色。卫星影像在其上方；无影像处由它透出矢量底图。 */
+.gps-map__svg--base {
+  background:
+    radial-gradient(95% 90% at 50% 42%, #0a2235 0%, #061725 48%, #030d17 100%);
+}
+
+/* 中间层：单个 canvas 承载所有可见卫星瓦片（不按瓦片创建 DOM）。 */
+.gps-map__satellite {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 顶层：国界/海岸线描边、经纬网、自机/精度/轨迹/航向，始终覆盖卫星影像。 */
+.gps-map__svg--overlay {
+  z-index: 3;
+  background: transparent;
+}
+
+.gps-map__graticule {
+  fill: none;
+  stroke: var(--gps-map-grid);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ 自机与叠加层 */
+
+.gps-map__accuracy {
+  fill: rgba(82, 220, 255, 0.1);
+  stroke: rgba(120, 228, 255, 0.75);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.gps-map__vector {
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(3, 10, 16, 0.85));
+}
+
+.gps-map__vector line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gps-map__vector--heading line {
+  stroke: var(--gps-map-heading);
+  stroke-width: 2.2;
+}
+
+.gps-map__vector--heading polygon {
+  fill: var(--gps-map-heading);
+}
+
+.gps-map__vector--track line {
+  stroke: var(--gps-map-track);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.gps-map__vector--track polygon {
+  fill: var(--gps-map-track);
+}
+
+.gps-map__ownship {
+  pointer-events: none;
+}
+
+.gps-map__ownship-halo {
+  fill: rgba(82, 220, 255, 0.16);
+  stroke: rgba(82, 220, 255, 0.35);
+  stroke-width: 1;
+  animation: gps-map-halo 2.8s ease-in-out infinite;
+}
+
+.gps-map__ownship-ring {
+  fill: rgba(4, 17, 29, 0.74);
+  stroke: var(--gps-map-accent);
+  stroke-width: 1.5;
+}
+
+.gps-map__ownship-glyph {
+  fill: var(--gps-map-ownship);
+  stroke: #03131d;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(82, 220, 255, 0.75));
+}
+
+.gps-map__ownship-dot {
+  fill: var(--gps-map-ownship);
+}
+
+@keyframes gps-map-halo {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ------------------------------------------------------------ 占位 */
+
+.gps-map__placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px 16px 72px;
+  text-align: center;
+  pointer-events: none;
+  color: var(--gps-map-text);
+  background: radial-gradient(62% 66% at 50% 42%, rgba(3, 12, 20, 0.88) 0%, rgba(3, 12, 20, 0.5) 68%, rgba(3, 12, 20, 0) 100%);
+}
+
+.gps-map__placeholder-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--gps-map-accent);
+  opacity: 0.9;
+}
+
+.gps-map__placeholder-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e8f8ff;
+}
+
+.gps-map__placeholder-note {
+  max-width: 270px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--gps-map-muted);
+}
+
+/*
+ * 矮容器（如 250px 高的小地图、手机上的地图区）：
+ * 占位提示改为靠下对齐并给右侧控件列留出净空，避免文字压到“回到自机”按钮。
+ * 不支持容器查询的浏览器会保留上面的居中样式，仍可正常使用。
+ */
+@container gps-map-stage (max-height: 320px) {
+  .gps-map__placeholder {
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 10px 96px 62px 12px;
+  }
+
+  .gps-map__placeholder-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .gps-map__placeholder-title {
+    font-size: 12px;
+  }
+
+  .gps-map__placeholder-note {
+    max-width: 250px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+}
+
+/* ------------------------------------------------------------ 徽标、控件、读数 */
+
+.gps-map__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--gps-map-border);
+  border-radius: 999px;
+  background: var(--gps-map-panel);
+  color: var(--gps-map-text);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.gps-map__badge-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #58f0b0;
+  box-shadow: 0 0 6px rgba(88, 240, 176, 0.8);
+}
+
+.gps-map__controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gps-map__controls > * {
+  pointer-events: auto;
+}
+
+.gps-map__zoom {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--gps-map-border);
+  border-radius: 9px;
+  background: var(--gps-map-panel);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.gps-map__btn {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--gps-map-border);
+  border-radius: 9px;
+  background: var(--gps-map-panel);
+  color: #e9f8ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.gps-map__zoom .gps-map__btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: transparent;
+}
+
+.gps-map__zoom .gps-map__btn + .gps-map__btn {
+  border-top: 1px solid rgba(86, 184, 224, 0.22);
+}
+
+.gps-map__btn--zoom {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.gps-map__btn--recenter {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.gps-map__btn--recenter.is-following {
+  border-color: rgba(82, 220, 255, 0.7);
+  color: #dff8ff;
+  box-shadow: 0 0 0 1px rgba(82, 220, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.gps-map__btn-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.gps-map__btn:focus-visible {
+  outline: 2px solid var(--gps-map-accent-strong);
+  outline-offset: 2px;
+}
+
+.gps-map__btn:active {
+  transform: scale(0.96);
+}
+
+.gps-map__btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.gps-map__btn:disabled:active {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .gps-map__btn:hover:not(:disabled) {
+    background: rgba(14, 52, 76, 0.94);
+    border-color: rgba(120, 214, 250, 0.65);
+  }
+
+  .gps-map__zoom .gps-map__btn:hover:not(:disabled) {
+    background: rgba(14, 52, 76, 0.94);
+  }
+}
+
+.gps-map__readout {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 12px;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid rgba(86, 184, 224, 0.22);
+  border-radius: 7px;
+  background: rgba(4, 15, 25, 0.82);
+  color: #d9f0fa;
+  font-size: 11px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.gps-map__readout-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.gps-map__readout-item--range {
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gps-map__readout-item--range > span:last-child {
+  /* 中文界名不拆行；类名/数值在文本里用不换行空格绑定，只在 “ · ” 处换行。 */
+  word-break: keep-all;
+}
+
+.gps-map__readout-label {
+  flex: none;
+  white-space: nowrap;
+  color: var(--gps-map-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+@container gps-map-stage (max-width: 400px) {
+  .gps-map__readout {
+    gap: 1px 10px;
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+
+  .gps-map__readout-label {
+    font-size: 9.5px;
+  }
+}
+
+.gps-map__attribution {
+  flex: none;
+  margin: 0;
+  padding: 4px 9px;
+  border-top: 1px solid rgba(86, 184, 224, 0.18);
+  background: #030b12;
+  color: #86aabd;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------ 可访问性与降级 */
+
+@media (prefers-reduced-motion: reduce) {
+  .gps-map__ownship-halo {
+    animation: none;
+  }
+
+  .gps-map__btn {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gps-map__btn,
+  .gps-map__zoom,
+  .gps-map__readout,
+  .gps-map__badge {
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .gps-map__btn:focus-visible,
+  .gps-map__stage:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
